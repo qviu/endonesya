@@ -112,7 +112,7 @@ document.addEventListener("click", e => {
   if (menu.open && !menu.contains(e.target)) menu.open = false;
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && menu.open) { menu.open = false; $("summary", menu).focus(); } });
-const TAWAR = { id: "Baca halaman ini dalam bahasa Indonesia", en: "Read this page in English", zh: "阅读本页的简体中文版", ja: "このページを日本語で読む", ko: "이 페이지를 한국어로 읽기" };
+const TAWAR = { id: "Baca halaman ini dalam bahasa Indonesia", en: "Read this page in English", zh: "阅读本页的简体中文版", ja: "このページを日本語で読む", ko: "이 페이지를 한국어로 읽기", de: "Diese Seite auf Deutsch lesen", fr: "Lire cette page en français", nl: "Lees deze pagina in het Nederlands", ar: "اقرأ هذه الصفحة بالعربية" };
 const sini = document.documentElement.lang.slice(0, 2), mau = (navigator.languages || [navigator.language || ""]).map(l => l.slice(0, 2).toLowerCase()).find(l => TAWAR[l]);
 const tuju = mau && mau !== sini && !ambil() && $(`.bahasa [data-bahasa="${mau}"]`);
 if (tuju) {

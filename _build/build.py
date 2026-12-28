@@ -5,9 +5,9 @@ import os, json, html, datetime, sys, importlib
 SINI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, SINI)
 sys.dont_write_bytecode = True
 import data as D
-V = 2  # naikkan bila gaya.css atau situs.js berubah
+V = 3  # naikkan bila gaya.css atau situs.js berubah
 AKAR = os.path.join(SINI, ".."); SITUS = "https://endonesya.com/"
-URUT = ["id", "en", "zh", "ja", "ko"]
+URUT = ["id", "en", "zh", "ja", "ko", "de", "fr", "nl", "ar"]
 BHS = [importlib.import_module("bahasa."+k) for k in URUT if os.path.exists(os.path.join(SINI, "bahasa", k+".py"))]
 HREFLANG = {"zh": "zh-Hans"}
 e = html.escape
@@ -46,7 +46,9 @@ def rakit(L):
     nm = lambda s: L.T[s][0]
     prov = lambda t: L.PROV.get(t["prov"], t["prov"])
     def hari(x):
-        n = str(x).replace(" hari", ""); return F["hari1" if n == "1" else "hari"].format(n=n)
+        n = str(x).replace(" hari", "")
+        if hasattr(L, "hari"): return L.hari(n)
+        return F["hari1" if n == "1" else "hari"].format(n=n)
     def ke(x):
         n = x.replace("Hari ", ""); return F["ke" if "–" in n else "ke1"].format(n=n)
     def rentang(bl, B=L.BL):
@@ -68,9 +70,9 @@ def rakit(L):
         nav = "".join(f'<a href="{h}{u}"{" aria-current=page" if a == aktif else ""}>{U[a]}</a>' for a, u in (("tujuan","index.html#tujuan"),("rute","rute.html"),("kalender","kalender.html"),("panduan","panduan.html")))
         lain = "".join(f'<a href="{r}{"" if X is ID else X.KODE+"/"}{nama}" lang="{HREFLANG.get(X.KODE, X.KODE)}" data-bahasa="{X.KODE}"{" aria-current=true" if X is L else ""}>{X.NAMA}</a>' for X in BHS)
         alt = "".join(f'<link rel="alternate" hreflang="{HREFLANG.get(X.KODE, X.KODE)}" href="{alamat(X)}">' for X in BHS) + f'<link rel="alternate" hreflang="x-default" href="{alamat(BHS[1] if len(BHS) > 1 else ID)}">'
-        cari = '<meta name="claude:search" content="Panduan wisata Indonesia dengan 31 tujuan bergambar poster, dalam bahasa Indonesia, Inggris, Mandarin, Jepang, dan Korea. Pengunjung memilih bulan dan minat, menyaring tujuan di peta, menyimpan pilihan, lalu membaca rute, kalender musim dan libur 2027, serta panduan praktis.">\n' if nama == "index.html" and L is ID else ""
+        cari = '<meta name="claude:search" content="Panduan wisata Indonesia dengan 31 tujuan bergambar poster, dalam sembilan bahasa. Pengunjung memilih bulan dan minat, menyaring tujuan di peta, menyimpan pilihan, lalu membaca rute, kalender musim dan libur 2027, serta panduan praktis.">\n' if nama == "index.html" and L is ID else ""
         tulis(dirl + nama, f'''<!DOCTYPE html>
-<html lang="{HREFLANG.get(L.KODE, L.KODE)}">
+<html lang="{HREFLANG.get(L.KODE, L.KODE)}"{' dir="rtl"' if L.KODE == "ar" else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -189,7 +191,7 @@ def rakit(L):
         mat += f'<tr class="wil"><th colspan="13" scope="colgroup">{nw}</th></tr>' + "".join(f'<tr><th scope="row"><a href="tujuan/{t["slug"]}.html">{e(L.T[t["slug"]][1])}</a></th>' + "".join(f'<td class="ya"><span class="lewati">{U["baik"]}</span></td>' if m in t["bulan"] else "<td></td>" for m in range(1, 13)) + "</tr>" for t in D.T if t["wil"] == w)
     halaman("kalender.html", U["c_judul"], U["c_ket"], f'''
 <div class="pita laut"><div class="isi"><h1>{U["c_h1"]}</h1><p class="pengantar">{U["c_sub"]}</p><ul class="panjang">{pj}</ul></div></div>
-<section class="pita"><div class="isi"><h2>{U["c_musim"]}</h2><p class="pengantar">{U["c_musim_sub"]}</p><div class="gulir" style="margin-top:20px" tabindex="0" role="region" aria-label="{U["c_aria"]}"><table class="matriks"><thead><tr><th></th>{"".join(f'<th scope="col" data-b="{i}">{h}<span>{b[len(h):]}</span></th>' for i, (b, h) in enumerate(zip(L.BL, L.HURUF), 1))}</tr></thead><tbody>{mat}</tbody></table></div></div></section>
+<section class="pita"><div class="isi"><h2>{U["c_musim"]}</h2><p class="pengantar">{U["c_musim_sub"]}</p><div class="gulir" style="margin-top:20px" tabindex="0" role="region" aria-label="{U["c_aria"]}"><table class="matriks"><thead><tr><th></th>{"".join(f'<th scope="col" data-b="{i}">{h+"<span>"+b[len(h):]+"</span>" if b.startswith(h) else "<span>"+b+"</span><i>"+h+"</i>"}</th>' for i, (b, h) in enumerate(zip(L.BL, L.HURUF), 1))}</tr></thead><tbody>{mat}</tbody></table></div></div></section>
 <section class="pita fajar"><div class="isi"><h2>{U["c_fest"]}</h2><p class="pengantar">{U["c_fest_sub"]}</p><ul class="acara">{semua_acara}</ul></div></section>
 <section class="pita"><div class="isi"><h2>{U["c_libur"]}</h2><p class="pengantar">{U["c_libur_sub"]}</p><div class="bulanan">{lib}</div></div></section>''', "kalender", "beratan")
 
@@ -220,10 +222,10 @@ for L in BHS: rakit(L)
 # ---------- berkas bersama
 tulis("aset/peta.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 390"><path fill="#1f6c83" d="{peta["tetangga"]}"/><path fill="#ffe3b0" d="{peta["indonesia"]}"/></svg>')
 tulis("aset/ikon.svg", LOGO.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))
-TERSESAT = {"id":("Halaman ini tidak ada","Kembali ke beranda"),"en":("This page does not exist","Back to the home page"),"zh":("找不到这个页面","返回首页"),"ja":("ページが見つかりません","トップページへ"),"ko":("페이지를 찾을 수 없습니다","첫 화면으로")}
+TERSESAT = {"id":("Halaman ini tidak ada","Kembali ke beranda"),"en":("This page does not exist","Back to the home page"),"zh":("找不到这个页面","返回首页"),"ja":("ページが見つかりません","トップページへ"),"ko":("페이지를 찾을 수 없습니다","첫 화면으로"),"de":("Diese Seite gibt es nicht","Zur Startseite"),"fr":("Cette page n’existe pas","Retour à l’accueil"),"nl":("Deze pagina bestaat niet","Naar de startpagina"),"ar":("هذه الصفحة غير موجودة","العودة إلى الصفحة الرئيسية")}
 tulis("404.html", f'''<!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Halaman tidak ditemukan</title><meta name="robots" content="noindex"><link rel="icon" href="/aset/ikon.svg" type="image/svg+xml"><link rel="stylesheet" href="/aset/gaya.css?v={V}"></head>
-<body><main class="pita laut" style="min-height:100vh;display:grid;align-content:center"><div class="isi" style="width:100%"><a class="merek" href="/">{LOGO}Endonesya</a><ul class="tersesat">{"".join(f'<li lang="{HREFLANG.get(X.KODE, X.KODE)}"><h1>{TERSESAT[X.KODE][0]}</h1><a class="tombol" href="/{"" if X is ID else X.KODE+"/"}index.html">{TERSESAT[X.KODE][1]}</a></li>' for X in BHS)}</ul></div></main></body></html>
+<body><main class="pita laut" style="min-height:100vh;display:grid;align-content:center"><div class="isi" style="width:100%"><a class="merek" href="/">{LOGO}Endonesya</a><ul class="tersesat">{"".join(f'<li lang="{HREFLANG.get(X.KODE, X.KODE)}"{' dir="rtl"' if X.KODE == "ar" else ""}><h1>{TERSESAT[X.KODE][0]}</h1><a class="tombol" href="/{"" if X is ID else X.KODE+"/"}index.html">{TERSESAT[X.KODE][1]}</a></li>' for X in BHS)}</ul></div></main></body></html>
 ''')
 hal = ["", "rute.html", "kalender.html", "panduan.html", "tentang.html"] + [f"tujuan/{s}.html" for s in S]
 jl = lambda X: "" if X is ID else X.KODE + "/"

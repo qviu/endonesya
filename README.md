@@ -1,6 +1,6 @@
 # endonesya.com
 
-Panduan wisata Indonesia dalam lima bahasa: situs statis tanpa langkah build di server. Bahasa Indonesia ada di akar, bahasa lain di `en/`, `zh/`, `ja/`, dan `ko/`.
+Panduan wisata Indonesia dalam sembilan bahasa: situs statis tanpa langkah build di server. Bahasa Indonesia ada di akar, bahasa lain di `en/`, `zh/`, `ja/`, `ko/`, `de/`, `fr/`, `nl/`, dan `ar/`.
 
 - Ubah isi di `_build/data.py` dan ilustrasi di `_build/gambar.py`.
 - Ubah terjemahan di `_build/bahasa/*.py`. Perakit berhenti bila ada bahasa yang isinya tidak lengkap.
