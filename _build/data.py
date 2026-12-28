@@ -361,3 +361,7 @@ ACARA = [
  (11,"Sekitar November","Penti","Wae Rebo","wae-rebo","Syukuran panen dan tahun baru adat Manggarai.",False),
  (11,"Sekitar November","Banda Neira Festival","Banda Neira","banda","Parade perahu dan pertunjukan adat. Edisi 2026 jatuh pada 12–14 November.",False),
 ]
+
+# Kunci urut untuk terjemahan (bahasa/*.py memakai zip dengan urutan ini)
+KUNCI_LIBUR = list(dict.fromkeys(l[3] for l in LIBUR))
+KUNCI_PROV = ["Aceh","Sumatera Utara","Sumatera Barat","Kepulauan Bangka Belitung","DKI Jakarta","Jawa Tengah","DI Yogyakarta","Jawa Timur","Bali","Nusa Tenggara Barat","Nusa Tenggara Timur","Kalimantan Tengah","Kalimantan Timur","Sulawesi Selatan","Sulawesi Utara","Sulawesi Tengah","Sulawesi Tenggara","Maluku Utara","Maluku","Papua Barat Daya","Papua"]
